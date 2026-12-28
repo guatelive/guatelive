@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { X, ChevronUp, ChevronDown, ExternalLink, Star } from 'lucide-react';
 import type { DbEvent } from '@/lib/types';
 import { EVENT_CATEGORY_BADGE, EVENT_CATEGORY_ICON, type EventCategory } from '@/lib/event-categories';
-import { formatDateLong } from '@/lib/format-event-date';
+import { formatDateLong, formatDateParts, formatDateRange } from '@/lib/format-event-date';
 import { priceDisplay } from '@/lib/event-display';
 
 const NAV_BTN: React.CSSProperties = {
@@ -165,7 +165,9 @@ export function EventExplorer({ events, initialIndex, onClose }: Props) {
                   marginBottom: 8,
                 }}>
                   {event.venue_name && <>{event.venue_name} · </>}
-                  {formatDateLong(event.date_start, event.date_end)} · {event.zone}
+                  {formatDateRange(event)
+                    ? `${formatDateRange(event)} · ${formatDateParts(event.date_start, event.date_end).time}`
+                    : formatDateLong(event.date_start, event.date_end)} · {event.zone}
                 </p>
 
                 {/* Descripción (truncada — la completa vive en /evento/[slug]) */}

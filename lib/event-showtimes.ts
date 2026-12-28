@@ -10,9 +10,20 @@
 // Fechas como hora de pared de Guatemala, comparadas como string "YYYY-MM-DDTHH:MM:SS"
 // (igual que lib/event-when.ts) — nunca con new Date(), que en el browser aplicaría la
 // zona local a un string sin offset.
-import { eventMatchesWhen } from '@/lib/event-when';
+//
+// Eventos de varios días (pista de hielo, feria, exposición): UNA sola función con
+// date_end en otro día. Siguen vigentes mientras date_end no haya pasado (igual que
+// date_last en DB, que incluye date_end) aunque date_start ya sea pasado — en ese caso
+// upcomingFrom() los marca `ongoing` y se muestran como "Hasta el 5 ene".
+import { eventMatchesWhen, rangeMatchesWhen, spansMultipleDays } from '@/lib/event-when';
 
-type WithShowtimes = { date_start: string; date_end: string | null; extra_dates?: string[] | null };
+type WithShowtimes = {
+    date_start: string;
+    date_end: string | null;
+    extra_dates?: string[] | null;
+    // Lo pone upcomingFrom(): ya empezó y sigue abierto (date_start pasado, date_end no).
+    ongoing?: boolean;
+};
 
 // "2026-10-12T20:00" (datetime-local) y "2026-10-12T20:00:00" (DB) → mismo formato.
 export function toWallClock(iso: string): string {
@@ -29,6 +40,14 @@ export function getShowtimes(event: WithShowtimes): string[] {
     return [event.date_start, ...(event.extra_dates ?? [])];
 }
 
+// Una función con date_end en otro día de calendario. Con varias funciones date_end
+// es ambiguo (ver refocus), así que no cuenta.
+export function isMultiDay(event: WithShowtimes): event is WithShowtimes & { date_end: string } {
+    return (event.extra_dates ?? []).length === 0
+        && event.date_end !== null
+        && spansMultipleDays(event.date_start, event.date_end);
+}
+
 function refocus<T extends WithShowtimes>(event: T, showtimes: string[]): T {
     const hasMany = (event.extra_dates ?? []).length > 0;
     return {
@@ -40,12 +59,19 @@ function refocus<T extends WithShowtimes>(event: T, showtimes: string[]): T {
     };
 }
 
-// null si ya no le queda ninguna función (no debería pasar: los fetchers ya filtran
-// date_last >= ahora en la query).
+// null si ya no le queda ninguna función ni está en curso (no debería pasar: los
+// fetchers ya filtran date_last >= ahora en la query).
 export function upcomingFrom<T extends WithShowtimes>(event: T, now: Date): T | null {
     const nowWall = wallClockNow(now);
     const upcoming = getShowtimes(event).filter(s => toWallClock(s) >= nowWall);
-    return upcoming.length > 0 ? refocus(event, upcoming) : null;
+    if (upcoming.length > 0) return { ...refocus(event, upcoming), ongoing: false };
+    // Una sola función que ya empezó pero cuyo date_end no ha pasado (pista de hielo
+    // abierta hasta el 5 ene, o un concierto que empezó hace una hora).
+    const hasMany = (event.extra_dates ?? []).length > 0;
+    if (!hasMany && event.date_end && toWallClock(event.date_end) >= nowWall) {
+        return { ...event, ongoing: true };
+    }
+    return null;
 }
 
 // Filtro "¿Cuándo?" (hoy/esta noche/mañana/finde): el evento matchea si CUALQUIER
@@ -54,19 +80,31 @@ export function upcomingFrom<T extends WithShowtimes>(event: T, now: Date): T | 
 export function focusWhen<T extends WithShowtimes>(event: T, selection: string, now: Date): T | null {
     const upcoming = upcomingFrom(event, now);
     if (!upcoming) return null;
+    if (isMultiDay(upcoming)) {
+        return rangeMatchesWhen(upcoming.date_start, upcoming.date_end, selection, now) ? upcoming : null;
+    }
     const showtimes = getShowtimes(upcoming);
     const firstMatch = showtimes.findIndex(s => eventMatchesWhen(s, selection, now));
     return firstMatch === -1 ? null : refocus(upcoming, showtimes.slice(firstMatch));
 }
 
+// Clave de orden: la próxima función. Un evento en curso se ordena como si su función
+// fuera hoy a su hora de apertura — si no, una exposición de tres meses quedaría
+// siempre primera (su date_start es el más viejo) por delante de lo de esta noche.
+function sortKey(event: WithShowtimes, now: Date): string {
+    const start = toWallClock(event.date_start);
+    return event.ongoing ? `${wallClockNow(now).slice(0, 10)}${start.slice(10)}` : start;
+}
+
 // Orden de los listados: próxima función asc, con featured primero si se pide.
 export function sortByNextShowtime<T extends WithShowtimes & { featured?: boolean }>(
     events: T[],
+    now: Date,
     featuredFirst = false,
 ): T[] {
     return [...events].sort((a, b) => {
         if (featuredFirst && a.featured !== b.featured) return a.featured ? -1 : 1;
-        return toWallClock(a.date_start).localeCompare(toWallClock(b.date_start));
+        return sortKey(a, now).localeCompare(sortKey(b, now));
     });
 }
 
@@ -76,7 +114,7 @@ export function toUpcomingEvents<T extends WithShowtimes & { featured?: boolean 
     featuredFirst = false,
 ): T[] {
     const upcoming = events.map(e => upcomingFrom(e, now)).filter((e): e is T => e !== null);
-    return sortByNextShowtime(upcoming, featuredFirst);
+    return sortByNextShowtime(upcoming, now, featuredFirst);
 }
 
 // Normaliza lo que manda el CMS: dedup, orden asc, y la más temprana pasa a ser
