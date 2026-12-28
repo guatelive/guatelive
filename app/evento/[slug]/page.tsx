@@ -5,7 +5,7 @@ import { FavoriteButton } from '@/components/favorites/favorite-button';
 import { ImageWithSkeleton } from '@/components/ui/image-with-skeleton';
 import { MapPin, ExternalLink, Star, CalendarDays, Clock, Ticket } from 'lucide-react';
 import { EVENT_CATEGORY_BADGE, EVENT_CATEGORY_ICON, type EventCategory } from '@/lib/event-categories';
-import { formatDateLong, formatDateParts } from '@/lib/format-event-date';
+import { formatDateLong, formatDateParts, formatDateRange } from '@/lib/format-event-date';
 import { getShowtimes, upcomingFrom } from '@/lib/event-showtimes';
 import { guatNow } from '@/lib/hours-utils';
 import { DetailInfoCard, priceRowContent, type InfoRow } from '@/components/detail-info-card';
@@ -86,9 +86,13 @@ export default async function EventoPage(props: { params: Params }) {
     const hasPriceTiers = event.price_tiers.length > 0;
     // Varias funciones: solo las próximas. Si ya pasaron todas, se muestran igual (la
     // página sigue accesible por URL directa, como un evento de una fecha ya pasado).
-    const showtimes = getShowtimes(upcomingFrom(event, guatNow()) ?? event);
+    const upcoming = upcomingFrom(event, guatNow());
+    const showtimes = getShowtimes(upcoming ?? event);
     const hasManyShowtimes = (event.extra_dates?.length ?? 0) > 0;
-    const { date: dateLabel, time: timeLabel } = formatDateParts(event.date_start, event.date_end);
+    const { date: singleDateLabel, time: timeLabel } = formatDateParts(event.date_start, event.date_end);
+    // Varios días (pista de hielo, feria): "Hasta el 5 de enero" si ya abrió, o el rango.
+    const rangeLabel = formatDateRange(upcoming ?? event, 'long');
+    const dateLabel = rangeLabel ?? singleDateLabel;
     const priceContent = priceRowContent(event);
     const whenRows: InfoRow[] = hasManyShowtimes
         ? [{
@@ -102,7 +106,7 @@ export default async function EventoPage(props: { params: Params }) {
         }]
         : [
             { icon: CalendarDays, label: 'Fecha', content: dateLabel },
-            { icon: Clock, label: 'Hora', content: timeLabel },
+            { icon: Clock, label: rangeLabel ? 'Horario' : 'Hora', content: timeLabel },
         ];
     const infoRows: InfoRow[] = [
         ...whenRows,

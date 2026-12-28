@@ -5,6 +5,7 @@ import type { DbEvent } from '@/lib/types';
 import { EVENT_CATEGORY_BADGE, EVENT_CATEGORY_ICON, type EventCategory } from '@/lib/event-categories';
 import { eventLocation, priceDisplay } from '@/lib/event-display';
 import { showtimesLabel } from '@/lib/event-showtimes';
+import { formatDateRange } from '@/lib/format-event-date';
 
 const BADGE_STYLE: React.CSSProperties = {
   position: 'absolute',
@@ -127,7 +128,7 @@ export function EventCard({ event, titleFont = 'serif' }: { event: DbEvent; titl
         </div>
 
         <p style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: '#888888', lineHeight: 1.4 }}>
-          {formatDate(event.date_start)}
+          {formatDateRange(event) ?? formatDate(event.date_start)}
           {extraCount > 0 && <span style={{ color: '#FFFFFF', fontWeight: 600 }}>{` · ${showtimesLabel(extraCount)}`}</span>}
           {eventLocation(event) ? ` · 📍 ${eventLocation(event)}` : ''}
         </p>

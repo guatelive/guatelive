@@ -1,3 +1,6 @@
+import { eventEndDate } from '@/lib/event-when';
+import { isMultiDay } from '@/lib/event-showtimes';
+
 const DAYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 const MONTHS = [
     'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
@@ -31,4 +34,30 @@ export function formatDateParts(dateStr: string, endStr?: string | null): { date
 export function formatDateLong(dateStr: string, endStr?: string | null): string {
     const { date, time } = formatDateParts(dateStr, endStr);
     return `${date} · ${time}`;
+}
+
+const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+function dayMonth(datePart: string, style: 'short' | 'long'): { day: number; month: string } {
+    const [, m, d] = datePart.slice(0, 10).split('-').map(Number);
+    return { day: d, month: style === 'short' ? MONTHS_SHORT[m - 1] : `de ${MONTHS[m - 1]}` };
+}
+
+// Rango de fechas de un evento de varios días (ver isMultiDay en lib/event-showtimes.ts),
+// o null si es de un solo día — el caller cae a su formato de fecha de siempre.
+//   en curso:       "Hasta el 5 ene"        / "Hasta el 5 de enero"
+//   todavía no:     "28 dic – 5 ene"        / "28 de diciembre – 5 de enero"
+//   mismo mes:      "6 – 20 dic"            / "6 – 20 de diciembre"
+// El día de fin sale de eventEndDate (una hora de fin de madrugada cuenta como la noche
+// anterior). Sin años: los rangos de la web nunca pasan de unos meses.
+export function formatDateRange(
+    event: { date_start: string; date_end: string | null; extra_dates?: string[] | null; ongoing?: boolean },
+    style: 'short' | 'long' = 'short',
+): string | null {
+    if (!isMultiDay(event)) return null;
+    const end = dayMonth(eventEndDate(event.date_start, event.date_end), style);
+    if (event.ongoing) return `Hasta el ${end.day} ${end.month}`;
+    const start = dayMonth(event.date_start, style);
+    if (start.month === end.month) return `${start.day} – ${end.day} ${end.month}`;
+    return `${start.day} ${start.month} – ${end.day} ${end.month}`;
 }

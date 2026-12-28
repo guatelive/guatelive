@@ -18,6 +18,9 @@ export type DbEvent = {
   // Funciones adicionales (obra con varias fechas) — ordenadas asc, todas posteriores a
   // date_start. Vacío para eventos de una sola fecha. Ver lib/event-showtimes.ts.
   extra_dates: string[];
+  // No es columna: lo pone upcomingFrom() en lib/event-showtimes.ts cuando el evento ya
+  // empezó y su date_end no ha pasado (evento de varios días en curso).
+  ongoing?: boolean;
   price: number | null;
   is_free: boolean;
   price_tiers: PriceTier[];
