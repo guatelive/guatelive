@@ -3,7 +3,9 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { FavoriteButton } from '@/components/favorites/favorite-button';
 import { ImageWithSkeleton } from '@/components/ui/image-with-skeleton';
-import { MapPin, ExternalLink, Star, CalendarDays, Clock, Ticket } from 'lucide-react';
+import { MapPin, Star, CalendarDays, Clock, Ticket } from 'lucide-react';
+import { DetailLinkButtons } from '@/components/links/item-link-buttons';
+import { offerUrl } from '@/lib/item-links';
 import { EVENT_CATEGORY_BADGE, EVENT_CATEGORY_ICON, type EventCategory } from '@/lib/event-categories';
 import { formatDateLong, formatDateParts, formatDateRange } from '@/lib/format-event-date';
 import { getShowtimes, upcomingFrom } from '@/lib/event-showtimes';
@@ -157,13 +159,13 @@ export default async function EventoPage(props: { params: Params }) {
                     name: tier.label,
                     price: tier.price,
                     priceCurrency: 'GTQ',
-                    ...(event.contact_link ? { url: event.contact_link } : {}),
+                    ...offerUrl(event),
                 }))
                 : {
                     '@type': 'Offer',
                     price: isFree ? 0 : event.price,
                     priceCurrency: 'GTQ',
-                    ...(event.contact_link ? { url: event.contact_link } : {}),
+                    ...offerUrl(event),
                 },
         }),
     };
@@ -246,16 +248,7 @@ export default async function EventoPage(props: { params: Params }) {
                                 rows={infoRows}
                                 footer={
                                     <>
-                                        {event.contact_link && (
-                                            <a
-                                                href={event.contact_link}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#E11D2E] px-6 py-3 text-sm font-semibold text-white hover:bg-[#c91827]"
-                                            >
-                                                Más información <ExternalLink className="h-3.5 w-3.5" />
-                                            </a>
-                                        )}
+                                        <DetailLinkButtons item={event} />
                                         <ShareButton
                                             url={url}
                                             title={event.title}

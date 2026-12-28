@@ -109,7 +109,13 @@ async function run(source: string, isDry: boolean) {
             price: event.price,
             is_free: event.isFree,
             image_url: event.imageUrl,
-            contact_link: event.sourceUrl,
+            source_url: event.sourceUrl,
+            // En eticket la página de origen ES la página de compra: va también como
+            // link público de entradas. Solo toca eventos pendientes (los publicados
+            // se saltan arriba), así no pisa links editados a mano después de publicar.
+            ...(source === 'eticket'
+                ? { links: [{ url: event.sourceUrl, label: 'Entradas en eticket', type: 'tickets', is_visible: true }] }
+                : {}),
             source,
             external_id: event.externalId,
             status: 'pending' as const,

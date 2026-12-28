@@ -7,6 +7,7 @@ import { guatNow } from '@/lib/hours-utils';
 import { guatemalaDbNow, withGuatemalaOffset } from '@/lib/event-time';
 import { SITE_URL } from '@/lib/site-config';
 import type { DbEvent } from '@/lib/types';
+import { offerUrl } from '@/lib/item-links';
 
 export const revalidate = 3600;
 
@@ -23,7 +24,7 @@ export default async function EventosHoyPage() {
         .from('events')
         .select(`
             id, title, slug, description, category, zone, venue_name,
-            place_id, date_start, date_end, extra_dates, price, is_free, price_tiers, image_url, contact_link,
+            place_id, date_start, date_end, extra_dates, price, is_free, price_tiers, image_url, source_url, show_source, links,
             sponsored, featured, tags, status
         `)
         .eq('status', 'published')
@@ -74,13 +75,13 @@ export default async function EventosHoyPage() {
                                 name: tier.label,
                                 price: tier.price,
                                 priceCurrency: 'GTQ',
-                                ...(event.contact_link ? { url: event.contact_link } : {}),
+                                ...offerUrl(event),
                             }))
                             : {
                                 '@type': 'Offer',
                                 price: event.is_free ? 0 : event.price,
                                 priceCurrency: 'GTQ',
-                                ...(event.contact_link ? { url: event.contact_link } : {}),
+                                ...offerUrl(event),
                             },
                     }),
                 },

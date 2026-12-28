@@ -1,3 +1,5 @@
+import type { ItemLink } from '@/lib/item-links';
+
 export type PriceTier = {
   label: string;
   price: number;
@@ -30,7 +32,11 @@ export type DbEvent = {
   price_tiers: PriceTier[];
   image_url: string | null;
   image_credit: string | null;
-  contact_link: string | null;
+  // Fuente interna (ver lib/item-links.ts). En la web solo se muestra si show_source.
+  source_url: string | null;
+  show_source: boolean;
+  // Links públicos opcionales (entradas / más información), en orden.
+  links: ItemLink[];
   sponsored: boolean;
   featured: boolean;
   tags: string[];
@@ -62,7 +68,11 @@ export type DbActivity = {
   image_url: string | null;
   photo_urls: string[];
   image_credit: string | null;
-  contact_link: string | null;
+  // Fuente interna (ver lib/item-links.ts). En la web solo se muestra si show_source.
+  source_url: string | null;
+  show_source: boolean;
+  // Links públicos opcionales (entradas / más información), en orden.
+  links: ItemLink[];
   sponsored: boolean;
   featured: boolean;
   tags: string[];

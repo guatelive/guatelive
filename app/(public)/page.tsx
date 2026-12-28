@@ -56,7 +56,7 @@ export default async function HomePage() {
       .single(),
     supabase
       .from("events")
-      .select("id, title, slug, description, category, zone, venue_name, place_id, source, date_start, date_end, extra_dates, price, is_free, price_tiers, image_url, contact_link, sponsored, featured, tags, status")
+      .select("id, title, slug, description, category, zone, venue_name, place_id, source, date_start, date_end, extra_dates, price, is_free, price_tiers, image_url, source_url, show_source, links, sponsored, featured, tags, status")
       .eq("status", "published")
       // date_last (columna generada) = última función — un evento con varias funciones
       // sigue visible aunque la primera ya haya pasado. El orden final es por PRÓXIMA
@@ -67,7 +67,7 @@ export default async function HomePage() {
       .limit(40),
     supabase
       .from("activities")
-      .select("id, title, slug, description, category, zone, venue_name, place_id, recurrence_text, extra_locations, extra_categories, price, is_free, price_tiers, image_url, contact_link, sponsored, featured, tags, status")
+      .select("id, title, slug, description, category, zone, venue_name, place_id, recurrence_text, extra_locations, extra_categories, price, is_free, price_tiers, image_url, source_url, show_source, links, sponsored, featured, tags, status")
       .eq("status", "published")
       .order("featured", { ascending: false })
       .order("created_at", { ascending: false })

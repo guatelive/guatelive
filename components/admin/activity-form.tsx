@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { TagPicker, type TagGroup } from './tag-picker';
 import { PriceTiersInput } from './price-tiers-input';
+import { LinksInput } from './links-input';
 import { ActivityLocationsInput } from './activity-locations-input';
 import { ActivityGalleryEditor } from './activity-gallery-editor';
 import { ImageCropper } from './image-cropper';
@@ -332,8 +333,21 @@ export function ActivityForm({ mode, activity, initialPlaceName, action, tagGrou
             </div>
 
             <div>
-                <label className="mb-1 block text-sm text-[#666666]">Link de contacto</label>
-                <Input type="url" name="contact_link" defaultValue={activity?.contact_link ?? ''} placeholder="https://…" />
+                <label className="mb-1 block text-sm text-[#666666]">Fuente</label>
+                <Input type="url" name="source_url" defaultValue={activity?.source_url ?? ''} placeholder="https://… (noticia o página de donde salió)" />
+                <label className="mt-2 flex items-center gap-2 text-sm text-[#0A0A0A]">
+                    <input type="checkbox" name="show_source" defaultChecked={activity?.show_source ?? false} />
+                    Mostrar también en la web (como &quot;Más información&quot;)
+                </label>
+                <p className="mt-1 text-xs text-[#999999]">Uso interno. Si no marcás la casilla, la fuente no aparece en la web.</p>
+            </div>
+
+            <div>
+                <label className="mb-1 block text-sm text-[#666666]">Links (opcional)</label>
+                <p className="mb-2 text-xs text-[#999999]">
+                    Links para el público. Los de entradas salen como botón &quot;Comprar entradas&quot; (o con su etiqueta); el resto, como &quot;Más información&quot;. Solo https://.
+                </p>
+                <LinksInput name="links" defaultValue={activity?.links ?? []} />
             </div>
 
             <div className="flex items-center gap-6">

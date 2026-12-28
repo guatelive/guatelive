@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { EVENT_CATEGORIES } from '@/lib/event-categories';
 import { priceTiersSchema } from '@/lib/validations/price-tiers';
+import { itemLinksSchema } from '@/lib/validations/item-links';
 
 export const activityLocationSchema = z.object({
     name: z.string().trim().min(1, 'Cada sede necesita un nombre'),
@@ -26,7 +27,9 @@ export const activitySchema = z.object({
     image_url: z.string().url().optional(),
     photo_urls: z.array(z.string().url()).default([]),
     image_credit: z.string().trim().max(120).optional(),
-    contact_link: z.string().url().optional(),
+    source_url: z.string().trim().url().optional(),
+    show_source: z.boolean(),
+    links: itemLinksSchema.default([]),
     sponsored: z.boolean(),
     featured: z.boolean(),
     tags: z.array(z.string()),

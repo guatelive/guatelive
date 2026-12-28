@@ -21,6 +21,15 @@ guardaría como 2:00 PM. Nunca convertir a mano a UTC sumando 6 h. En código Ty
 usar `withGuatemalaOffset()` para escribir y `toGuatemalaWallClock()` /
 `normalizeEventDates()` para leer — todo en `lib/event-time.ts`.
 
+## Convención: links de eventos y actividades
+
+`events` y `activities` tienen dos tipos de link (ver `lib/item-links.ts`):
+
+- **`source_url`**: la fuente interna, o sea la noticia o página de donde salió el dato. Se ve en el admin; en la web **no** se muestra, salvo que `show_source = true`.
+- **`links`** (jsonb, opcional): links públicos, en orden. Cada uno es `{"url": "https://…", "label": "Entradas en Fanaticks" | null, "type": "tickets" | "info", "is_visible": true}`. En la web, los `tickets` salen como botón "Comprar entradas" (o con su etiqueta) y los `info` como "Más información". Sin links visibles no se muestra ningún botón.
+
+Cualquier script, tarea o skill que inserte eventos o actividades escribe `source_url` (y `links` si hay un link público que valga la pena). Solo URLs `https://`. **`contact_link` es la columna vieja**: no se usa más y se borra con `supabase/migrations/20261231_drop_contact_link.sql`.
+
 ## Getting Started
 
 First, run the development server:

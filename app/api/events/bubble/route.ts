@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
 
     let query = supabase
         .from('events')
-        .select('id, title, slug, description, category, zone, venue_name, place_id, date_start, date_end, extra_dates, price, is_free, price_tiers, image_url, contact_link, sponsored, featured, tags')
+        .select('id, title, slug, description, category, zone, venue_name, place_id, date_start, date_end, extra_dates, price, is_free, price_tiers, image_url, source_url, show_source, links, sponsored, featured, tags')
         .eq('status', 'published')
         .gte('date_last', guatemalaDbNow());
 
