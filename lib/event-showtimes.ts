@@ -9,13 +9,16 @@
 //
 // Fechas como hora de pared de Guatemala, comparadas como string "YYYY-MM-DDTHH:MM:SS"
 // (igual que lib/event-when.ts) — nunca con new Date(), que en el browser aplicaría la
-// zona local a un string sin offset.
+// zona local a un string sin offset. En la DB son timestamptz: toWallClock() convierte
+// (ver la convención en lib/event-time.ts), y todo lo que sale de upcomingFrom() ya
+// viene normalizado.
 //
 // Eventos de varios días (pista de hielo, feria, exposición): UNA sola función con
 // date_end en otro día. Siguen vigentes mientras date_end no haya pasado (igual que
 // date_last en DB, que incluye date_end) aunque date_start ya sea pasado — en ese caso
 // upcomingFrom() los marca `ongoing` y se muestran como "Hasta el 5 ene".
 import { eventMatchesWhen, rangeMatchesWhen, spansMultipleDays } from '@/lib/event-when';
+import { normalizeEventDates, toGuatemalaWallClock } from '@/lib/event-time';
 
 type WithShowtimes = {
     date_start: string;
@@ -25,10 +28,10 @@ type WithShowtimes = {
     ongoing?: boolean;
 };
 
-// "2026-10-12T20:00" (datetime-local) y "2026-10-12T20:00:00" (DB) → mismo formato.
+// "2026-10-12T20:00" (datetime-local), "2026-10-12T20:00:00" y "2026-10-13T02:00:00+00:00"
+// (timestamptz de la DB) → hora de Guatemala "2026-10-12T20:00:00".
 export function toWallClock(iso: string): string {
-    const base = iso.slice(0, 19);
-    return base.length === 16 ? `${base}:00` : base;
+    return toGuatemalaWallClock(iso);
 }
 
 // guatNow() devuelve un Date "corrido" -6h; su ISO UTC ya es la hora de pared.
@@ -61,7 +64,8 @@ function refocus<T extends WithShowtimes>(event: T, showtimes: string[]): T {
 
 // null si ya no le queda ninguna función ni está en curso (no debería pasar: los
 // fetchers ya filtran date_last >= ahora en la query).
-export function upcomingFrom<T extends WithShowtimes>(event: T, now: Date): T | null {
+export function upcomingFrom<T extends WithShowtimes>(raw: T, now: Date): T | null {
+    const event = normalizeEventDates(raw);
     const nowWall = wallClockNow(now);
     const upcoming = getShowtimes(event).filter(s => toWallClock(s) >= nowWall);
     if (upcoming.length > 0) return { ...refocus(event, upcoming), ongoing: false };

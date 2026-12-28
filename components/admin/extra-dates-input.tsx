@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { toGuatemalaInputValue } from '@/lib/event-time';
 
 interface Props {
     name: string;
@@ -8,9 +9,9 @@ interface Props {
     onChange?: (dates: string[]) => void;
 }
 
-// "2026-10-12T20:00:00" (DB) → "2026-10-12T20:00" (lo que acepta datetime-local).
+// Valor de la DB → "2026-10-12T20:00" (lo que acepta datetime-local), en hora de Guatemala.
 function toDatetimeLocal(iso: string): string {
-    return iso.slice(0, 16);
+    return toGuatemalaInputValue(iso);
 }
 
 // Funciones adicionales de un evento (obra con varias fechas) — calcado de

@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import type { DbEvent } from '@/lib/types';
+import { toGuatemalaWallClock } from '@/lib/event-time';
 
 const DURATION = 4000;
 
@@ -29,7 +30,7 @@ const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', '
 function formatMeta(dateStart: string, zone: string, venueName?: string | null): string {
     if (!dateStart) return zone || '';
     try {
-        const [datePart, timePart = ''] = dateStart.split('T');
+        const [datePart, timePart = ''] = toGuatemalaWallClock(dateStart).split('T');
         const [y, m, d] = datePart.split('-').map(Number);
         const dt = new Date(y, m - 1, d);
         const [h = '00', mn = '00'] = timePart.split(':');

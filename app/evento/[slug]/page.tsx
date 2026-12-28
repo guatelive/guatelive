@@ -7,6 +7,7 @@ import { MapPin, ExternalLink, Star, CalendarDays, Clock, Ticket } from 'lucide-
 import { EVENT_CATEGORY_BADGE, EVENT_CATEGORY_ICON, type EventCategory } from '@/lib/event-categories';
 import { formatDateLong, formatDateParts, formatDateRange } from '@/lib/format-event-date';
 import { getShowtimes, upcomingFrom } from '@/lib/event-showtimes';
+import { normalizeEventDates, withGuatemalaOffset } from '@/lib/event-time';
 import { guatNow } from '@/lib/hours-utils';
 import { DetailInfoCard, priceRowContent, type InfoRow } from '@/components/detail-info-card';
 import { SchemaMarkup } from '@/components/seo/schema-markup';
@@ -78,7 +79,8 @@ export default async function EventoPage(props: { params: Params }) {
 
     if (!data) notFound();
 
-    const event = data as EventWithPlace;
+    // timestamptz → hora de Guatemala; todo el formateo de abajo trabaja sobre eso.
+    const event = normalizeEventDates(data as EventWithPlace);
     const colors = EVENT_CATEGORY_BADGE[event.category as EventCategory] ?? EVENT_CATEGORY_BADGE['Otros'];
     const PlaceholderIcon = EVENT_CATEGORY_ICON[event.category as EventCategory] ?? Star;
     const isFree = event.is_free;
@@ -166,8 +168,8 @@ export default async function EventoPage(props: { params: Params }) {
         }),
     };
     const eventSchemas = hasManyShowtimes
-        ? showtimes.map(start => ({ ...baseSchema, startDate: start }))
-        : [{ ...baseSchema, startDate: event.date_start, ...(event.date_end ? { endDate: event.date_end } : {}) }];
+        ? showtimes.map(start => ({ ...baseSchema, startDate: withGuatemalaOffset(start) }))
+        : [{ ...baseSchema, startDate: withGuatemalaOffset(event.date_start), ...(event.date_end ? { endDate: withGuatemalaOffset(event.date_end) } : {}) }];
 
     // Sin BreadcrumbList antes: esta página usa `@type: Event` como schema principal
     // (offers, startDate, etc.) — se suma el breadcrumb como schema aparte, mismo

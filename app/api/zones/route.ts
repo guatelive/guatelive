@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { guatNow } from '@/lib/hours-utils';
+import { guatemalaDbNow } from '@/lib/event-time';
 import { rollUpZoneCounts } from '@/lib/zone-hierarchy';
 
 type ZoneRow = { zone: string | null };
@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
     async function eventZones(): Promise<ZoneRow[]> {
         let q = supabase.from('events').select('zone').eq('status', 'published').not('zone', 'is', null);
         if (kind === 'event') {
-            q = q.gte('date_last', guatNow().toISOString());
+            q = q.gte('date_last', guatemalaDbNow());
             if (!all && category) q = q.eq('category', category);
         }
         const { data, error } = await q;

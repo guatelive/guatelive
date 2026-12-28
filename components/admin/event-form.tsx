@@ -13,6 +13,7 @@ import { EVENT_CATEGORIES } from '@/lib/event-categories';
 import { EVENT_TAG_GROUPS } from '@/lib/event-tags';
 import { EventPreview } from './event-preview';
 import type { DbEvent } from '@/lib/types';
+import { toGuatemalaInputValue } from '@/lib/event-time';
 
 type PlaceOption = { id: string; name: string };
 
@@ -24,8 +25,9 @@ interface Props {
     tagGroups?: TagGroup[];
 }
 
+// Siempre hora de Guatemala, sin importar la zona del navegador (ver lib/event-time.ts).
 function toDatetimeLocal(iso: string): string {
-    return iso.slice(0, 16);
+    return toGuatemalaInputValue(iso);
 }
 
 function SubmitButton({ mode }: { mode: 'create' | 'edit' }) {

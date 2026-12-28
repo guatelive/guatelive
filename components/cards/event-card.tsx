@@ -6,6 +6,7 @@ import { EVENT_CATEGORY_BADGE, EVENT_CATEGORY_ICON, type EventCategory } from '@
 import { eventLocation, priceDisplay } from '@/lib/event-display';
 import { showtimesLabel } from '@/lib/event-showtimes';
 import { formatDateRange } from '@/lib/format-event-date';
+import { toGuatemalaWallClock } from '@/lib/event-time';
 
 const BADGE_STYLE: React.CSSProperties = {
   position: 'absolute',
@@ -20,7 +21,7 @@ const BADGE_STYLE: React.CSSProperties = {
 };
 
 function formatDate(dateStr: string): string {
-  const [datePart, timePart = ''] = dateStr.split('T');
+  const [datePart, timePart = ''] = toGuatemalaWallClock(dateStr).split('T');
   const parts = datePart.split('-');
   const year = parseInt(parts[0], 10);
   const month = parseInt(parts[1], 10) - 1;

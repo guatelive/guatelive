@@ -6,6 +6,7 @@ import type { PlanEditorItemInput } from '@/components/admin/plan-items-editor';
 import { PLAN_FIELDS, type DbPlan } from '@/lib/plans';
 import { updatePlan } from '../../actions';
 import { loadPlanItemOptions } from '../../item-options';
+import { toGuatemalaWallClock } from '@/lib/event-time';
 
 export const metadata = { title: 'Editar plan — Admin' };
 
@@ -38,7 +39,7 @@ function toEditorItem(row: ItemRow): PlanEditorItemInput {
         return { ...base, ref_id: row.place_id ?? undefined, ref_title: row.places?.name, ref_meta: row.places?.zone ?? undefined, ref_published: row.places?.is_published };
     }
     if (row.item_type === 'event') {
-        return { ...base, ref_id: row.event_id ?? undefined, ref_title: row.events?.title, ref_meta: row.events?.date_start.slice(0, 10), ref_published: row.events?.status === 'published' };
+        return { ...base, ref_id: row.event_id ?? undefined, ref_title: row.events?.title, ref_meta: row.events ? toGuatemalaWallClock(row.events.date_start).slice(0, 10) : undefined, ref_published: row.events?.status === 'published' };
     }
     if (row.item_type === 'activity') {
         return { ...base, ref_id: row.activity_id ?? undefined, ref_title: row.activities?.title, ref_meta: row.activities?.zone, ref_published: row.activities?.status === 'published' };

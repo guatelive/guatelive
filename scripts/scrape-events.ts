@@ -23,6 +23,7 @@ import { config } from 'dotenv';
 import { resolve } from 'path';
 import { createClient } from '@supabase/supabase-js';
 import { slugify } from '@/lib/slug';
+import { withGuatemalaOffset } from '@/lib/event-time';
 import { EVENT_SOURCES } from './event-sources/index';
 import type { RawEvent } from './event-sources/types';
 
@@ -101,8 +102,10 @@ async function run(source: string, isDry: boolean) {
             category: event.category,
             zone: event.zone,
             venue_name: event.venueName,
-            date_start: event.dateStart,
-            date_end: event.dateEnd,
+            // Las fuentes devuelven hora de Guatemala sin zona: se guarda con offset
+            // explícito (events es timestamptz — ver lib/event-time.ts).
+            date_start: withGuatemalaOffset(event.dateStart),
+            date_end: event.dateEnd ? withGuatemalaOffset(event.dateEnd) : null,
             price: event.price,
             is_free: event.isFree,
             image_url: event.imageUrl,

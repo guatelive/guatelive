@@ -1,11 +1,14 @@
+import { toGuatemalaWallClock } from '@/lib/event-time';
+
 // Filtro de "¿Cuándo?" para eventos — a diferencia de los lugares (horario semanal
 // recurrente, ver hours-utils.ts), un evento tiene una fecha puntual (date_start).
 // Igual que formatDate en event-card.tsx, se parsean los componentes Y-M-D/H:M
 // directo del string ISO en vez de construir un Date y leer campos UTC — date_start
 // se trata como hora de pared de Guatemala, no como un instante UTC a convertir.
 
+// Acepta también timestamptz con offset (lo convierte a hora de Guatemala).
 function parseDateParts(iso: string): { year: number; month: number; day: number; hour: number } {
-    const [datePart, timePart = ''] = iso.split('T');
+    const [datePart, timePart = ''] = toGuatemalaWallClock(iso).split('T');
     const [year, month, day] = datePart.split('-').map(Number);
     const [hour = 0] = timePart.split(':').map(Number);
     return { year, month: month - 1, day, hour };

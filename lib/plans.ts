@@ -124,7 +124,7 @@ export function resolvePlanItems(rows: PlanItemRow[], now: Date = guatNow()): Re
                     href: `/evento/${e.slug}`,
                     cta: 'Ver evento',
                     image: e.image_url,
-                    meta: [formatShortDate(e.date_start), e.venue_name || e.zone].filter(Boolean).join(' · '),
+                    meta: [formatShortDate(toWallClock(e.date_start)), e.venue_name || e.zone].filter(Boolean).join(' · '),
                 },
             });
         } else if (row.item_type === 'activity' && row.activities) {

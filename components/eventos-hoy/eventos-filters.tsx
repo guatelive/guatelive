@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { EventGridClient } from '@/components/eventos-hoy/event-grid-client';
 import { FilterChipRow, distinctOptions, interestOptions, type ChipOption } from '@/components/filters/filter-chip-row';
-import { focusWhen } from '@/lib/event-showtimes';
+import { focusWhen, toWallClock } from '@/lib/event-showtimes';
 import { matchesZone } from '@/lib/zone-hierarchy';
 import type { DbEvent } from '@/lib/types';
 
@@ -31,7 +31,7 @@ function dayNumber(year: number, month: number, day: number): number {
 }
 
 function isThisWeek(dateStart: string, now: Date): boolean {
-    const [y, m, d] = dateStart.slice(0, 10).split('-').map(Number);
+    const [y, m, d] = toWallClock(dateStart).slice(0, 10).split('-').map(Number);
     const today = dayNumber(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
     return dayNumber(y, m - 1, d) - today < 7;
 }
