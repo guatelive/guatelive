@@ -18,7 +18,10 @@ export type RawEvent = {
     // Ya resuelta vía zone-extract.ts — un adaptador nunca devuelve un RawEvent sin
     // zona confiable, descarta el evento antes de eso.
     zone: string;
-    dateStart: string; // ISO — si no se puede determinar con confianza, se descarta el evento
+    // Hora de pared de Guatemala "YYYY-MM-DDTHH:MM:SS" (o ISO con offset explícito). El
+    // orquestador le agrega -06:00 al guardar. Si no se puede determinar con confianza, se
+    // descarta el evento.
+    dateStart: string;
     dateEnd: string | null;
     price: number | null;
     isFree: boolean;

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { AdminSortChips } from '@/components/admin/admin-sort-chips';
 import { ConfirmDeleteButton } from '@/components/admin/confirm-delete-button';
 import { showtimesLabel } from '@/lib/event-showtimes';
-import { guatNow } from '@/lib/hours-utils';
+import { GUATEMALA_TZ, guatemalaDbNow, withGuatemalaOffset } from '@/lib/event-time';
 import { deleteEvent } from './actions';
 
 export const metadata = { title: 'Eventos — Admin' };
@@ -42,7 +42,7 @@ export default async function AdminEventsPage({
     // Mismo criterio que los listados públicos: un evento es "pasado" cuando ya pasó su
     // ÚLTIMA función (date_last, columna generada), no la primera — una obra con 4
     // funciones sigue en "Próximos" hasta la última.
-    const now = guatNow().toISOString();
+    const now = guatemalaDbNow();
 
     const supabase = await createClient();
     let query = supabase
@@ -141,10 +141,11 @@ export default async function AdminEventsPage({
                                     )}
                                 </td>
                                 <td className="px-4 py-3 text-[#666666]">
-                                    {new Date(event.date_start).toLocaleDateString('es-GT', {
+                                    {new Date(withGuatemalaOffset(event.date_start)).toLocaleDateString('es-GT', {
                                         day: 'numeric',
                                         month: 'short',
                                         year: 'numeric',
+                                        timeZone: GUATEMALA_TZ,
                                     })}
                                     {event.extra_dates?.length > 0 && (
                                         <span className="ml-1 text-xs text-[#999999]">

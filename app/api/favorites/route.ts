@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { guatNow } from '@/lib/hours-utils';
+import { guatemalaDbNow } from '@/lib/event-time';
 import { toUpcomingEvents } from '@/lib/event-showtimes';
 
 type PhotoRow = { url: string; is_primary: boolean; order_index: number };
@@ -32,7 +33,7 @@ export async function GET(req: NextRequest) {
             .from('events')
             .select('id, title, slug, description, category, zone, venue_name, place_id, date_start, date_end, extra_dates, price, is_free, price_tiers, image_url, contact_link, sponsored, featured, tags, status')
             .eq('status', 'published')
-            .gte('date_last', guatNow().toISOString())
+            .gte('date_last', guatemalaDbNow())
             .in('slug', eventSlugs),
         activitySlugs.length === 0 ? { data: [], error: null } : supabase
             .from('activities')

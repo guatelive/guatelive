@@ -13,6 +13,10 @@ export type DbEvent = {
   venue_name: string | null;
   place_id: string | null;
   source: string;
+  // Fechas: en la DB son timestamptz (instante real); en la app, después de pasar por
+  // normalizeEventDates()/upcomingFrom(), son hora de pared de Guatemala
+  // "YYYY-MM-DDTHH:MM:SS" sin offset. Para escribir: withGuatemalaOffset() →
+  // '2026-12-29T20:00:00-06:00', nunca un valor sin zona. Ver lib/event-time.ts.
   date_start: string;
   date_end: string | null;
   // Funciones adicionales (obra con varias fechas) — ordenadas asc, todas posteriores a

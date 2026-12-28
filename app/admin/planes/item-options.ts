@@ -1,6 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
-import { guatNow } from '@/lib/hours-utils';
-import { wallClockNow } from '@/lib/event-showtimes';
+import { guatemalaDbNow, toGuatemalaWallClock } from '@/lib/event-time';
 import type { PlanItemOption } from '@/components/admin/plan-items-editor';
 
 // Todo lo que se puede agregar a un plan, en una sola carga — el buscador del editor
@@ -14,7 +13,7 @@ export async function loadPlanItemOptions(): Promise<PlanItemOption[]> {
         supabase
             .from('events')
             .select('id, title, zone, venue_name, date_start, status')
-            .gte('date_last', wallClockNow(guatNow()))
+            .gte('date_last', guatemalaDbNow())
             .order('date_start')
             .limit(1000),
         supabase.from('activities').select('id, title, zone, category, status').order('title'),
@@ -32,7 +31,7 @@ export async function loadPlanItemOptions(): Promise<PlanItemOption[]> {
             type: 'event' as const,
             id: e.id,
             title: e.title,
-            meta: [e.date_start.slice(0, 10), e.venue_name || e.zone].filter(Boolean).join(' · '),
+            meta: [toGuatemalaWallClock(e.date_start).slice(0, 10), e.venue_name || e.zone].filter(Boolean).join(' · '),
             published: e.status === 'published',
         })),
         ...(activities ?? []).map(a => ({

@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/server';
 import { eventSchema } from '@/lib/validations/event';
 import { slugify } from '@/lib/slug';
 import { normalizeShowtimes } from '@/lib/event-showtimes';
+import { withGuatemalaOffset } from '@/lib/event-time';
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -102,11 +103,14 @@ function parseEventForm(formData: FormData) {
 
     // Varias funciones: dedup + orden, y la más temprana queda como date_start.
     const showtimes = normalizeShowtimes(parsed.date_start, parsed.extra_dates);
+    // Los inputs datetime-local son hora de Guatemala (sin zona) — se guardan con offset
+    // explícito, sin importar la zona del navegador ni la del server (ver lib/event-time.ts).
     return {
         ...parsed,
-        ...showtimes,
+        date_start: withGuatemalaOffset(showtimes.date_start),
+        extra_dates: showtimes.extra_dates.map(withGuatemalaOffset),
         // date_end ("hora de fin") solo aplica a eventos de una función.
-        date_end: showtimes.extra_dates.length > 0 ? undefined : parsed.date_end,
+        date_end: showtimes.extra_dates.length > 0 || !parsed.date_end ? undefined : withGuatemalaOffset(parsed.date_end),
     };
 }
 

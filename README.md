@@ -1,5 +1,26 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Convención: fechas de eventos
+
+`events.date_start`, `date_end` y `extra_dates` son `timestamptz` (desde la migración
+`supabase/migrations/20261229_events_timestamptz.sql`): cada fecha es un instante real, y
+la app la muestra y la edita siempre en hora de Guatemala (`America/Guatemala`, UTC-6, sin
+horario de verano).
+
+**Cualquier cosa que inserte o actualice eventos** (admin, `scripts/scrape-events.ts`,
+scripts privados, inserts a mano por SQL o desde Claude) manda la hora **con zona
+explícita**:
+
+```sql
+-- 8:00 PM del 29 de diciembre, hora de Guatemala
+insert into events (..., date_start) values (..., '2026-12-29 20:00-06');
+```
+
+Nunca un valor sin zona (`'2026-12-29 20:00'`): la sesión de Supabase está en UTC y se
+guardaría como 2:00 PM. Nunca convertir a mano a UTC sumando 6 h. En código TypeScript,
+usar `withGuatemalaOffset()` para escribir y `toGuatemalaWallClock()` /
+`normalizeEventDates()` para leer — todo en `lib/event-time.ts`.
+
 ## Getting Started
 
 First, run the development server:

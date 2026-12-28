@@ -4,6 +4,7 @@ import { SchemaMarkup } from '@/components/seo/schema-markup';
 import { EventosFilters } from '@/components/eventos-hoy/eventos-filters';
 import { focusWhen, toUpcomingEvents } from '@/lib/event-showtimes';
 import { guatNow } from '@/lib/hours-utils';
+import { guatemalaDbNow, withGuatemalaOffset } from '@/lib/event-time';
 import { SITE_URL } from '@/lib/site-config';
 import type { DbEvent } from '@/lib/types';
 
@@ -26,7 +27,7 @@ export default async function EventosHoyPage() {
             sponsored, featured, tags, status
         `)
         .eq('status', 'published')
-        .gte('date_last', guatNow().toISOString())
+        .gte('date_last', guatemalaDbNow())
         .order('date_start', { ascending: true })
         .limit(60);
 
@@ -52,8 +53,9 @@ export default async function EventosHoyPage() {
                 item: {
                     '@type': 'Event',
                     name: event.title,
-                    startDate: event.date_start,
-                    ...(event.date_end ? { endDate: event.date_end } : {}),
+                    // Con offset explícito: schema.org/Google leen la hora sin zona como ambigua.
+                    startDate: withGuatemalaOffset(event.date_start),
+                    ...(event.date_end ? { endDate: withGuatemalaOffset(event.date_end) } : {}),
                     eventStatus: 'https://schema.org/EventScheduled',
                     location: {
                         '@type': 'Place',

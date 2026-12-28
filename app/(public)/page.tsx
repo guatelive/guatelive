@@ -11,6 +11,7 @@ import { ActivitiesGrid } from "@/components/home/ActivitiesGrid";
 import { PlansCarousel } from "@/components/home/PlansCarousel";
 import { getActivePlans } from "@/lib/plans";
 import { guatNow } from "@/lib/hours-utils";
+import { guatemalaDbNow } from "@/lib/event-time";
 import { toUpcomingEvents } from "@/lib/event-showtimes";
 import type { DbEvent, DbActivity, DbBankPromotion } from "@/lib/types";
 import { PromosCarousel } from "@/components/home/PromosCarousel";
@@ -60,7 +61,7 @@ export default async function HomePage() {
       // date_last (columna generada) = última función — un evento con varias funciones
       // sigue visible aunque la primera ya haya pasado. El orden final es por PRÓXIMA
       // función, en JS (toUpcomingEvents), por eso se trae más de 12.
-      .gte("date_last", guatNow().toISOString())
+      .gte("date_last", guatemalaDbNow())
       .order("featured", { ascending: false })
       .order("date_start", { ascending: true })
       .limit(40),

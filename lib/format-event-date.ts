@@ -1,4 +1,5 @@
 import { eventEndDate } from '@/lib/event-when';
+import { toGuatemalaWallClock } from '@/lib/event-time';
 import { isMultiDay } from '@/lib/event-showtimes';
 
 const DAYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
@@ -17,7 +18,7 @@ function formatTime(timePart: string): string {
 // Fecha y hora por separado, para layouts que las muestran en filas distintas
 // (ficha de /evento/[slug]); formatDateLong las une en una sola línea.
 export function formatDateParts(dateStr: string, endStr?: string | null): { date: string; time: string } {
-    const [datePart, timePart = ''] = dateStr.split('T');
+    const [datePart, timePart = ''] = toGuatemalaWallClock(dateStr).split('T');
     const parts = datePart.split('-');
     const year = parseInt(parts[0], 10);
     const month = parseInt(parts[1], 10) - 1;
@@ -27,7 +28,7 @@ export function formatDateParts(dateStr: string, endStr?: string | null): { date
 
     const start = formatTime(timePart);
     if (!endStr) return { date, time: start };
-    const [, endTimePart = ''] = endStr.split('T');
+    const [, endTimePart = ''] = toGuatemalaWallClock(endStr).split('T');
     return { date, time: `${start}–${formatTime(endTimePart)}` };
 }
 
@@ -39,7 +40,7 @@ export function formatDateLong(dateStr: string, endStr?: string | null): string 
 const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 function dayMonth(datePart: string, style: 'short' | 'long'): { day: number; month: string } {
-    const [, m, d] = datePart.slice(0, 10).split('-').map(Number);
+    const [, m, d] = toGuatemalaWallClock(datePart).slice(0, 10).split('-').map(Number);
     return { day: d, month: style === 'short' ? MONTHS_SHORT[m - 1] : `de ${MONTHS[m - 1]}` };
 }
 

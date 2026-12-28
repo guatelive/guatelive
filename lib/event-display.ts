@@ -1,4 +1,5 @@
 import type { ActivityLocation, PriceTier } from '@/lib/types';
+import { toGuatemalaWallClock } from '@/lib/event-time';
 
 const DAYS_SHORT = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -41,7 +42,7 @@ export function getCategoryColor(cat: string): string {
 export function formatEventDateTime(dateStart: string): string {
     if (!dateStart) return '';
     try {
-        const [datePart, timePart = ''] = dateStart.split('T');
+        const [datePart, timePart = ''] = toGuatemalaWallClock(dateStart).split('T');
         const parts = datePart.split('-');
         const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
         const [h = '00', m = '00'] = timePart.split(':');
@@ -86,7 +87,7 @@ export function activityCardInfo(activity: ActivityLocationInput): { when: strin
 export function formatEventMeta(dateStart: string, zone: string): string {
     if (!dateStart) return '';
     try {
-        const [datePart, timePart = ''] = dateStart.split('T');
+        const [datePart, timePart = ''] = toGuatemalaWallClock(dateStart).split('T');
         const parts = datePart.split('-');
         const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
         const [h = '00', m = '00'] = timePart.split(':');

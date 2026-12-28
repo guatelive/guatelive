@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 import { guatNow } from '@/lib/hours-utils';
+import { guatemalaDbNow } from '@/lib/event-time';
 import { toUpcomingEvents } from '@/lib/event-showtimes';
 
 const supabase = createClient(
@@ -17,7 +18,7 @@ export async function GET() {
             sponsored, featured, tags
         `)
         .eq('status', 'published')
-        .gte('date_last', guatNow().toISOString())
+        .gte('date_last', guatemalaDbNow())
         .order('date_start', { ascending: true })
         .limit(500);
 
