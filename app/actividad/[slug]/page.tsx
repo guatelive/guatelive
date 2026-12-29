@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { FavoriteButton } from '@/components/favorites/favorite-button';
 import { GalleryCarousel } from '@/components/gallery-carousel';
-import { MapPin, ExternalLink, Star, Repeat, Ticket } from 'lucide-react';
+import { MapPin, Star, Repeat, Ticket } from 'lucide-react';
+import { DetailLinkButtons } from '@/components/links/item-link-buttons';
 import { EVENT_CATEGORY_BADGE, EVENT_CATEGORY_ICON, type EventCategory } from '@/lib/event-categories';
 import { SchemaMarkup } from '@/components/seo/schema-markup';
 import { buildBreadcrumbSchema } from '@/lib/schema-builders';
@@ -211,16 +212,7 @@ export default async function ActividadPage(props: { params: Params }) {
                                 rows={infoRows}
                                 footer={
                                     <>
-                                        {activity.contact_link && (
-                                            <a
-                                                href={activity.contact_link}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#E11D2E] px-6 py-3 text-sm font-semibold text-white hover:bg-[#c91827]"
-                                            >
-                                                Más información <ExternalLink className="h-3.5 w-3.5" />
-                                            </a>
-                                        )}
+                                        <DetailLinkButtons item={activity} />
                                         <ShareButton
                                             url={url}
                                             title={activity.title}

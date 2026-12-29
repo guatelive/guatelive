@@ -54,8 +54,8 @@ async function uploadEventImage(supabase: SupabaseClient, file: File, slug: stri
     return uploadOptimizedImage(supabase, file, `events/${slug}-${Date.now()}`);
 }
 
-function parsePriceTiers(formData: FormData): unknown {
-    const raw = formData.get('price_tiers');
+function parsePriceTiers(formData: FormData, field = 'price_tiers'): unknown {
+    const raw = formData.get(field);
     if (typeof raw !== 'string') return [];
     try {
         return JSON.parse(raw);
@@ -94,7 +94,9 @@ function parseEventForm(formData: FormData) {
         is_free: isFree,
         price_tiers: parsePriceTiers(formData),
         image_credit: str(formData, 'image_credit'),
-        contact_link: str(formData, 'contact_link'),
+        source_url: str(formData, 'source_url'),
+        show_source: formData.get('show_source') === 'on',
+        links: parsePriceTiers(formData, 'links'),
         sponsored: formData.get('sponsored') === 'on',
         featured: formData.get('featured') === 'on',
         tags: tagsRaw ? tagsRaw.split(',').filter(Boolean) : [],
@@ -148,7 +150,7 @@ export async function createEvent(formData: FormData) {
         place_id: parsed.place_id ?? null,
         description: parsed.description ?? null,
         image_credit: parsed.image_credit ?? null,
-        contact_link: parsed.contact_link ?? null,
+        source_url: parsed.source_url ?? null,
         price: parsed.price ?? null,
         date_end: parsed.date_end ?? null,
         published_at: publishedAt(parsed.status),
@@ -193,7 +195,7 @@ export async function updateEvent(id: string, formData: FormData) {
             place_id: parsed.place_id ?? null,
             description: parsed.description ?? null,
             image_credit: parsed.image_credit ?? null,
-            contact_link: parsed.contact_link ?? null,
+            source_url: parsed.source_url ?? null,
             price: parsed.price ?? null,
             date_end: parsed.date_end ?? null,
             published_at: publishedAt(parsed.status, existing?.published_at),

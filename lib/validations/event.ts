@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { EVENT_CATEGORIES } from '@/lib/event-categories';
 import { priceTiersSchema } from '@/lib/validations/price-tiers';
+import { itemLinksSchema } from '@/lib/validations/item-links';
 
 export const eventSchema = z.object({
     title: z.string().trim().min(1, 'El título es obligatorio'),
@@ -18,7 +19,9 @@ export const eventSchema = z.object({
     price_tiers: priceTiersSchema.default([]),
     image_url: z.string().url().optional(),
     image_credit: z.string().trim().max(120).optional(),
-    contact_link: z.string().url().optional(),
+    source_url: z.string().trim().url().optional(),
+    show_source: z.boolean(),
+    links: itemLinksSchema.default([]),
     sponsored: z.boolean(),
     featured: z.boolean(),
     tags: z.array(z.string()),

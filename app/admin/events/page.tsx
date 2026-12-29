@@ -47,7 +47,7 @@ export default async function AdminEventsPage({
     const supabase = await createClient();
     let query = supabase
         .from('events')
-        .select('id, title, category, zone, date_start, extra_dates, status, sponsored, source, contact_link');
+        .select('id, title, category, zone, date_start, extra_dates, status, sponsored, source, source_url');
     query = tab === 'past' ? query.lt('date_last', now) : query.gte('date_last', now);
     const [{ data: events }, { count: upcomingCount }, { count: pastCount }] = await Promise.all([
         // nullsFirst: false — sin esto, en "Recién publicados" los borradores salen primero.
@@ -124,9 +124,9 @@ export default async function AdminEventsPage({
                                 <td className="px-4 py-3 text-[#666666]">{event.zone}</td>
                                 <td className="px-4 py-3 text-[#666666]">
                                     {event.source ? (
-                                        event.contact_link ? (
+                                        event.source_url ? (
                                             <a
-                                                href={event.contact_link}
+                                                href={event.source_url}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="underline hover:text-[#0A0A0A]"

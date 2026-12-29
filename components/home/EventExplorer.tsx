@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ImageWithSkeleton } from '@/components/ui/image-with-skeleton';
 import Link from 'next/link';
-import { X, ChevronUp, ChevronDown, ExternalLink, Star } from 'lucide-react';
+import { X, ChevronUp, ChevronDown, ExternalLink, Star, Ticket } from 'lucide-react';
+import { infoLabel, publicLinks, ticketsLabel } from '@/lib/item-links';
 import type { DbEvent } from '@/lib/types';
 import { EVENT_CATEGORY_BADGE, EVENT_CATEGORY_ICON, type EventCategory } from '@/lib/event-categories';
 import { formatDateLong, formatDateParts, formatDateRange } from '@/lib/format-event-date';
@@ -209,21 +210,45 @@ export function EventExplorer({ events, initialIndex, onClose }: Props) {
 
                 {/* CTA + link a la página completa */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
-                  {event.contact_link && (
-                    <a
-                      href={event.contact_link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        display: 'inline-flex', alignItems: 'center', gap: 6,
-                        fontFamily: 'var(--font-sans)', fontSize: 14, fontWeight: 600,
-                        color: '#fff', backgroundColor: '#E11D2E',
-                        padding: '11px 22px', borderRadius: 8, textDecoration: 'none',
-                      }}
-                    >
-                      Más info <ExternalLink style={{ width: 14, height: 14 }} />
-                    </a>
-                  )}
+                  {(() => {
+                    const { tickets, info } = publicLinks(event);
+                    return (
+                      <>
+                        {tickets.map(link => (
+                          <a
+                            key={link.url}
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{
+                              display: 'inline-flex', alignItems: 'center', gap: 6,
+                              fontFamily: 'var(--font-sans)', fontSize: 14, fontWeight: 600,
+                              color: '#fff', backgroundColor: '#E11D2E',
+                              padding: '11px 22px', borderRadius: 8, textDecoration: 'none',
+                            }}
+                          >
+                            <Ticket style={{ width: 15, height: 15 }} /> {ticketsLabel(link)}
+                          </a>
+                        ))}
+                        {info.map(link => (
+                          <a
+                            key={link.url}
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{
+                              display: 'inline-flex', alignItems: 'center', gap: 6,
+                              fontFamily: 'var(--font-sans)', fontSize: 14, fontWeight: 600,
+                              color: '#fff', border: '1px solid rgba(255,255,255,0.35)',
+                              padding: '10px 20px', borderRadius: 8, textDecoration: 'none',
+                            }}
+                          >
+                            {infoLabel(link)} <ExternalLink style={{ width: 14, height: 14 }} />
+                          </a>
+                        ))}
+                      </>
+                    );
+                  })()}
                   <Link
                     href={`/evento/${event.slug}`}
                     style={{

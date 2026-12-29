@@ -31,13 +31,13 @@ export async function GET(req: NextRequest) {
             .in('slug', placeSlugs),
         eventSlugs.length === 0 ? { data: [], error: null } : supabase
             .from('events')
-            .select('id, title, slug, description, category, zone, venue_name, place_id, date_start, date_end, extra_dates, price, is_free, price_tiers, image_url, contact_link, sponsored, featured, tags, status')
+            .select('id, title, slug, description, category, zone, venue_name, place_id, date_start, date_end, extra_dates, price, is_free, price_tiers, image_url, source_url, show_source, links, sponsored, featured, tags, status')
             .eq('status', 'published')
             .gte('date_last', guatemalaDbNow())
             .in('slug', eventSlugs),
         activitySlugs.length === 0 ? { data: [], error: null } : supabase
             .from('activities')
-            .select('id, title, slug, description, category, zone, venue_name, place_id, recurrence_text, extra_locations, extra_categories, price, is_free, price_tiers, image_url, contact_link, sponsored, featured, tags, status')
+            .select('id, title, slug, description, category, zone, venue_name, place_id, recurrence_text, extra_locations, extra_categories, price, is_free, price_tiers, image_url, source_url, show_source, links, sponsored, featured, tags, status')
             .eq('status', 'published')
             .in('slug', activitySlugs),
     ]);
